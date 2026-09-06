@@ -1,0 +1,37 @@
+# Environment / secrets
+.env
+
+# Contact data (runtime-generated, not source)
+contacts_data.json
+
+# Runtime logs
+*.log
+
+# Claude Code local session state
+.claude/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Temp audio files
+*.wav
+!tests/fixtures/*.wav
+tmp/
+temp/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/

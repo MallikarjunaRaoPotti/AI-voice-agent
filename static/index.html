@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Call Malli</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f4f5f7;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin: 0;
+  }
+  nav.top-nav {
+    width: 360px;
+    max-width: 90vw;
+    display: flex;
+    gap: 4px;
+    margin-bottom: 16px;
+    background: #fff;
+    border-radius: 10px;
+    padding: 4px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    box-sizing: border-box;
+  }
+  nav.top-nav a {
+    flex: 1;
+    text-align: center;
+    padding: 10px 12px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    color: #666;
+  }
+  nav.top-nav a.active {
+    background: #5b6bfa;
+    color: #fff;
+  }
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    padding: 32px;
+    width: 360px;
+    max-width: 90vw;
+  }
+  h1 {
+    font-size: 20px;
+    margin: 0 0 4px 0;
+    color: #1a1a1a;
+  }
+  p.subtitle {
+    color: #666;
+    font-size: 14px;
+    margin: 0 0 24px 0;
+  }
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 6px;
+  }
+  input[type="tel"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    font-size: 15px;
+    border: 1px solid #d0d3d9;
+    border-radius: 8px;
+    margin-bottom: 16px;
+  }
+  input[type="tel"]:focus {
+    outline: none;
+    border-color: #5b6bfa;
+  }
+  button {
+    width: 100%;
+    padding: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    background: #5b6bfa;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  button:disabled {
+    background: #a9aef7;
+    cursor: not-allowed;
+  }
+  .status {
+    margin-top: 16px;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    display: none;
+  }
+  .status.visible {
+    display: block;
+  }
+  .status.loading {
+    background: #eef0ff;
+    color: #3944b3;
+  }
+  .status.success {
+    background: #e6f7ed;
+    color: #1e7a43;
+  }
+  .status.error {
+    background: #fdeaea;
+    color: #a3231f;
+  }
+  .status .detail {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    opacity: 0.85;
+    word-break: break-word;
+  }
+</style>
+</head>
+<body>
+<nav class="top-nav">
+  <a href="/" class="active">Call Malli</a>
+  <a href="/contacts">Contacts</a>
+</nav>
+<div class="card">
+  <h1>Call Malli</h1>
+  <p class="subtitle">Enter a name and phone number - Malli will call and greet them by name.</p>
+
+  <label for="name">Name (optional)</label>
+  <input type="text" id="name" placeholder="Ravi" autocomplete="name" maxlength="40">
+
+  <label for="phone">Phone number</label>
+  <input type="tel" id="phone" placeholder="+91 98765 43210" autocomplete="tel">
+
+  <button id="call-button" type="button">Call Malli</button>
+
+  <div id="status" class="status"></div>
+</div>
+
+<script>
+  const nameInput = document.getElementById("name");
+  const phoneInput = document.getElementById("phone");
+  const callButton = document.getElementById("call-button");
+  const statusEl = document.getElementById("status");
+
+  function setStatus(kind, message, detail) {
+    statusEl.className = "status visible " + kind;
+    statusEl.textContent = message;
+    if (detail) {
+      const detailEl = document.createElement("span");
+      detailEl.className = "detail";
+      detailEl.textContent = detail;
+      statusEl.appendChild(detailEl);
+    }
+  }
+
+  callButton.addEventListener("click", async () => {
+    const name = nameInput.value.trim();
+    const phoneNumber = phoneInput.value.trim();
+    if (!phoneNumber) {
+      setStatus("error", "Please enter a phone number.");
+      return;
+    }
+
+    callButton.disabled = true;
+    setStatus("loading", "Calling " + (name ? name + " (" + phoneNumber + ")" : phoneNumber) + " ...");
+
+    try {
+      const response = await fetch("/api/calls/outbound", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phoneNumber, name }),
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        setStatus("error", "Call failed", data.message || "Unknown error");
+      } else {
+        const who = data.name ? data.name + " (" + data.phoneNumber + ")" : data.phoneNumber;
+        setStatus(
+          "success",
+          "Call initiated to " + who,
+          "Call ID: " + data.callSid + " (status: " + data.status + ")"
+        );
+      }
+    } catch (err) {
+      setStatus("error", "Could not reach the server", String(err));
+    } finally {
+      callButton.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
