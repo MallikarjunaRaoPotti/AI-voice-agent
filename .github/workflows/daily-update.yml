@@ -20,15 +20,14 @@ jobs:
     - name: Generate Random Number of Commits
       run: |
         git config --global user.name "MallikarjunaRaoPotti"
-        git config --global user.email "mallikarjunraopotti@gmail.com"
+        # 👇 Using your secure GitHub no-reply email
+        git config --global user.email "151558503+MallikarjunaRaoPotti@users.noreply.github.com"
         
-        # Generates a random number between 1 and 5
         NUM_COMMITS=$((1 + RANDOM % 5))
         echo "Generating $NUM_COMMITS commits for today..."
         
         for i in $(seq 1 $NUM_COMMITS)
         do
-          # Make a distinct change to the file using a timestamp and loop index
           echo "Automated check index $i: $(date)" > automated-log.txt
           
           git add automated-log.txt
