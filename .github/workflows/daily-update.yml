@@ -1,0 +1,27 @@
+name: Scheduled Daily Push
+
+on:
+  schedule:
+    # This runs every day at 12:00 PM UTC (Adjust as needed)
+    - cron: '0 12 * * *'
+  workflow_dispatch: # Allows you to trigger it manually for testing
+
+jobs:
+  update-repo:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Make a change to a log file
+      run: |
+        echo "Last automated check: $(date)" > automated-log.txt
+
+    - name: Commit and Push changes
+      run: |
+        git config --global user.name "github-actions[bot]"
+        git config --global user.email "41898282+github-actions[bot]@://github.com"
+        git add automated-log.txt
+        git commit -m "chore: automated daily log update [skip ci]"
+        git push
